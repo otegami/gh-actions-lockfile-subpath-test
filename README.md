@@ -1,45 +1,26 @@
 # gh-actions-lockfile-subpath-test
 
-A workflow lockfile records each dependency by repository (`r-lib/actions@<sha>`),
-while the [ASF allowlist](https://github.com/apache/infrastructure-actions/blob/main/approved_patterns.yml)
-allows some actions by sub-path (`r-lib/actions/*@*`). This repository checks
-whether a sub-path action that is locked in the lockfile still runs under
-GitHub's allowed-actions policy, and still passes the ASF
-[allowlist-check](https://github.com/apache/infrastructure-actions/tree/main/allowlist-check).
+The ASF [allowlist-check](https://github.com/apache/infrastructure-actions/tree/main/allowlist-check)
+rejects a sub-path action locked in `actions.lock`, even though GitHub runs it.
+
+| Workflow | Expected | Actual |
+| --- | --- | --- |
+| `locked.yml` (`r-lib/actions/setup-r`, in the lockfile) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533753) |
+| `unlocked.yml` (same, not in the lockfile) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533859) |
+| `denied.yml` (an action the policy does not allow) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433535209) |
+| `allowlist-check.yml` | Passes | [**Fails**](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533992) |
+
+allowlist-check output, shortened:
+
+```
+✅ r-lib/actions/setup-r@f9a764f — matches allowlist  (locked.yml, unlocked.yml)
+❌ r-lib/actions@f9a764f — NOT ON ALLOWLIST  (actions.lock)
+```
+
+The lockfile records the action per repository (`r-lib/actions@<sha>`), which
+never matches the sub-path pattern `r-lib/actions/*@*`.
 
 ## Setup
 
-The repository's Actions policy (Settings > Actions > General) allows actions
-created by GitHub, plus `r-lib/actions/*@*` and
-`apache/infrastructure-actions/allowlist-check@*`.
-
-`actions.lock` was generated with
-`gh actions-lock --no-narrow .github/workflows/locked.yml` (gh-actions-lock v0.5.1),
-so only `locked.yml` is onboarded to it.
-
-## Results
-
-Run on 2026-12-19 at commit 666349e.
-
-| Workflow | What it does | Expected | Actual |
-| --- | --- | --- | --- |
-| `locked.yml` | Uses `r-lib/actions/setup-r@<sha>`; onboarded to the lockfile | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533753); the log shows "Using locked action versions from the workflow's lockfile" |
-| `unlocked.yml` | Same as `locked.yml`, but not onboarded (control) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533859) |
-| `denied.yml` | Uses `quarto-dev/quarto-actions/setup@<sha>`, which the policy does not allow (control) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433535209) |
-| `allowlist-check.yml` | Runs allowlist-check v1.0.6 with default inputs | Passes | [Fails](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533992) on the lockfile entry |
-
-`denied.yml` error, which shows the policy is enforced:
-
-> The action quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b is not allowed in otegami/gh-actions-lockfile-subpath-test because all actions must be from a repository owned by otegami, created by GitHub, or match one of the patterns: apache/infrastructure-actions/allowlist-check@\*, r-lib/actions/\*@\*.
-
-allowlist-check output (excerpt):
-
-```
-✅ r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 — matches allowlist  (.github/workflows/locked.yml, .github/workflows/unlocked.yml)
-❌ r-lib/actions@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 — NOT ON ALLOWLIST  (.github/workflows/actions.lock)
-```
-
-GitHub runs the locked sub-path action under the `r-lib/actions/*@*` pattern.
-allowlist-check rejects the same commit: it compares the lockfile's
-per-repository key (`r-lib/actions@<sha>`) with the sub-path pattern, and the
-two never match.
+- Allowed actions: GitHub's own, `r-lib/actions/*@*`, `apache/infrastructure-actions/allowlist-check@*`
+- `actions.lock`: `gh actions-lock --no-narrow .github/workflows/locked.yml` (gh-actions-lock v0.5.1)
