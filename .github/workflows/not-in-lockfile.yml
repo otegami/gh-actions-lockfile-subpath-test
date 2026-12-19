@@ -1,5 +1,5 @@
-# Control: identical to locked.yml, but not onboarded to actions.lock.
-name: unlocked
+# Control: same step as in-lockfile.yml, but this workflow is not in actions.lock.
+name: not-in-lockfile
 
 on:
   push:
