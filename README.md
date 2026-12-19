@@ -17,25 +17,20 @@ created by GitHub, plus `r-lib/actions/*@*` and
 `gh actions-lock --no-narrow .github/workflows/locked.yml` (gh-actions-lock v0.5.1),
 so only `locked.yml` is onboarded to it.
 
-## Workflows
-
-| Workflow | What it does | Expected |
-| --- | --- | --- |
-| `locked.yml` | Uses `r-lib/actions/setup-r@<sha>`; onboarded to the lockfile | ? |
-| `unlocked.yml` | Same as `locked.yml`, but not onboarded (control) | Runs |
-| `denied.yml` | Uses `quarto-dev/quarto-actions/setup@<sha>`, which the policy does not allow (control) | Fails to start |
-| `allowlist-check.yml` | Runs allowlist-check v1.0.6 with default inputs | ? |
-
 ## Results
 
 Run on 2026-12-19 at commit 666349e.
 
-| Workflow | Result |
-| --- | --- |
-| `locked.yml` | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533753). The log shows "Using locked action versions from the workflow's lockfile" |
-| `unlocked.yml` | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533859) |
-| `denied.yml` | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433535209): "The action quarto-dev/quarto-actions/setup@8a96df1… is not allowed in otegami/gh-actions-lockfile-subpath-test because all actions must be from a repository owned by otegami, created by GitHub, or match one of the patterns: apache/infrastructure-actions/allowlist-check@\*, r-lib/actions/\*@\*." |
-| `allowlist-check.yml` | [Fails](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533992) on the lockfile entry only |
+| Workflow | What it does | Expected | Actual |
+| --- | --- | --- | --- |
+| `locked.yml` | Uses `r-lib/actions/setup-r@<sha>`; onboarded to the lockfile | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533753); the log shows "Using locked action versions from the workflow's lockfile" |
+| `unlocked.yml` | Same as `locked.yml`, but not onboarded (control) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533859) |
+| `denied.yml` | Uses `quarto-dev/quarto-actions/setup@<sha>`, which the policy does not allow (control) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433535209) |
+| `allowlist-check.yml` | Runs allowlist-check v1.0.6 with default inputs | Passes | [Fails](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533992) on the lockfile entry |
+
+`denied.yml` error, which shows the policy is enforced:
+
+> The action quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b is not allowed in otegami/gh-actions-lockfile-subpath-test because all actions must be from a repository owned by otegami, created by GitHub, or match one of the patterns: apache/infrastructure-actions/allowlist-check@\*, r-lib/actions/\*@\*.
 
 allowlist-check output (excerpt):
 
