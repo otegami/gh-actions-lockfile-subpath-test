@@ -12,12 +12,9 @@ Allowed actions (Settings > Actions > General):
 - `r-lib/actions/setup-r@*`
 - `apache/infrastructure-actions/allowlist-check@*`
 
-allowlist-check does not read these settings. It checks against the ASF
-[`approved_patterns.yml`](https://github.com/apache/infrastructure-actions/blob/main/approved_patterns.yml),
-which allows `r-lib/actions/*@*`.
-
-`actions.lock` covers `in-lockfile.yml` and `in-lockfile-denied.yml`
-(`gh actions-lock --no-narrow .github/workflows/in-lockfile.yml .github/workflows/in-lockfile-denied.yml`, gh-actions-lock v0.5.1).
+allowlist-check checks against the ASF
+[`approved_patterns.yml`](https://github.com/apache/infrastructure-actions/blob/main/approved_patterns.yml)
+instead, which allows `r-lib/actions/*@*`.
 
 ## Results
 
