@@ -1,0 +1,17 @@
+# Control: an action the repository policy does not allow. Must end in a startup failure.
+name: denied
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup-quarto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
