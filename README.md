@@ -11,22 +11,26 @@ Allowed actions (Settings > Actions > General):
 - `r-lib/actions/*@*`
 - `apache/infrastructure-actions/allowlist-check@*`
 
-`actions.lock` covers only `locked.yml`
-(`gh actions-lock --no-narrow .github/workflows/locked.yml`, gh-actions-lock v0.5.1).
+allowlist-check does not read these settings. It checks against the ASF
+[`approved_patterns.yml`](https://github.com/apache/infrastructure-actions/blob/main/approved_patterns.yml),
+which also allows `r-lib/actions/*@*`.
+
+`actions.lock` covers only `in-lockfile.yml`
+(`gh actions-lock --no-narrow .github/workflows/in-lockfile.yml`, gh-actions-lock v0.5.1).
 
 ## Results
 
 | Workflow | Expected | Actual |
 | --- | --- | --- |
-| `locked.yml` (`r-lib/actions/setup-r`, in the lockfile) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533753) |
-| `unlocked.yml` (same, not in the lockfile) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533859) |
-| `denied.yml` (`quarto-dev/quarto-actions/setup`, not allowed) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433535209) |
-| `allowlist-check.yml` | Passes | [**Fails**](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533992) |
+| `in-lockfile.yml` (`r-lib/actions/setup-r`) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50436104452) |
+| `not-in-lockfile.yml` (same step as `in-lockfile.yml`) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50436104460) |
+| `denied.yml` (`quarto-dev/quarto-actions/setup`, not allowed) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50436105605) |
+| `allowlist-check.yml` | Passes | [**Fails**](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50436104367) |
 
 allowlist-check output, shortened:
 
 ```
-✅ r-lib/actions/setup-r@f9a764f — matches allowlist  (locked.yml, unlocked.yml)
+✅ r-lib/actions/setup-r@f9a764f — matches allowlist  (in-lockfile.yml, not-in-lockfile.yml)
 ❌ r-lib/actions@f9a764f — NOT ON ALLOWLIST  (actions.lock)
 ```
 
