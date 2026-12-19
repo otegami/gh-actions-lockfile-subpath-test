@@ -21,10 +21,28 @@ Allowed actions (Settings > Actions > General): actions created by GitHub, plus
 | Workflow | Uses | Expected |
 | --- | --- | --- |
 | `locked.yml` | `r-lib/actions/setup-r@<sha>`, onboarded to the lockfile | ? |
-| `unlocked.yml` | the same step, not onboarded (control) | runs |
-| `denied.yml` | `quarto-dev/quarto-actions/setup@<sha>`, not allowed (control) | startup failure |
+| `unlocked.yml` | the same step, not onboarded (control) | Runs |
+| `denied.yml` | `quarto-dev/quarto-actions/setup@<sha>`, not allowed (control) | Startup failure |
 | `allowlist-check.yml` | allowlist-check v1.0.6, default settings | ? |
 
 ## Results
 
-Not run yet.
+Run on 2026-12-19 at commit 666349e.
+
+| Workflow | Result |
+| --- | --- |
+| `locked.yml` | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533753). The log says "Using locked action versions from the workflow's lockfile" |
+| `unlocked.yml` | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533859) |
+| `denied.yml` | [Startup failure](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433535209): "is not allowed ... or match one of the patterns: apache/infrastructure-actions/allowlist-check@\*, r-lib/actions/\*@\*" |
+| `allowlist-check.yml` | [Fails](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533992) on the lockfile entry |
+
+allowlist-check output:
+
+```
+✅ r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 — matches allowlist  (.github/workflows/locked.yml, .github/workflows/unlocked.yml)
+❌ r-lib/actions@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 — NOT ON ALLOWLIST  (.github/workflows/actions.lock)
+```
+
+The runner accepts the locked sub-path action under `r-lib/actions/*@*`.
+allowlist-check rejects the same commit, because it checks the lockfile's
+per-repository key `r-lib/actions@<sha>` against the sub-path pattern.
