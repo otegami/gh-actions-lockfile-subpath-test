@@ -25,6 +25,7 @@ instead, which allows `r-lib/actions/*@*`.
 | `in-lockfile-denied.yml` (`r-lib/actions/setup-pandoc`, not allowed) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442355261) |
 | `denied.yml` (`quarto-dev/quarto-actions/setup`, not allowed) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442354415) |
 | `allowlist-check.yml` | Passes | [**Fails**](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442353378) |
+| `allowlist-check-fixed.yaml` (with [the fix](https://github.com/otegami/infrastructure-actions/commit/808d187314dc2f1d71bf6671020c83026b7010a1)) | Passes | [Passes](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50444247085) |
 
 ## Why allowlist-check fails
 
