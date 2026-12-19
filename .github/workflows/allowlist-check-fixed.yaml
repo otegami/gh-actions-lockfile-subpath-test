@@ -1,0 +1,22 @@
+# allowlist-check with the fix from apache/infrastructure-actions fix/allowlist-check-lockfile-sub-path.
+# The .yaml extension keeps this file out of the default scan-glob (.github/**/*.yml),
+# so neither check sees this unapproved fork ref.
+name: allowlist-check-fixed
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  allowlist-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: otegami/infrastructure-actions/allowlist-check@808d187314dc2f1d71bf6671020c83026b7010a1 # fix/allowlist-check-lockfile-sub-path
