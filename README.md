@@ -8,24 +8,29 @@ rejects a sub-path action locked in `actions.lock`, even though GitHub runs it.
 Allowed actions (Settings > Actions > General):
 
 - Actions created by GitHub
-- `r-lib/actions/*@*`
+- `r-lib/actions/setup-r@*`
 - `apache/infrastructure-actions/allowlist-check@*`
 
 allowlist-check does not read these settings. It checks against the ASF
 [`approved_patterns.yml`](https://github.com/apache/infrastructure-actions/blob/main/approved_patterns.yml),
-which also allows `r-lib/actions/*@*`.
+which allows `r-lib/actions/*@*`.
 
-`actions.lock` covers only `in-lockfile.yml`
-(`gh actions-lock --no-narrow .github/workflows/in-lockfile.yml`, gh-actions-lock v0.5.1).
+`actions.lock` covers `in-lockfile.yml` and `in-lockfile-denied.yml`
+(`gh actions-lock --no-narrow .github/workflows/in-lockfile.yml .github/workflows/in-lockfile-denied.yml`, gh-actions-lock v0.5.1).
 
 ## Results
 
 | Workflow | Expected | Actual |
 | --- | --- | --- |
-| `in-lockfile.yml` (`r-lib/actions/setup-r`) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50436104452) |
-| `not-in-lockfile.yml` (same step as `in-lockfile.yml`) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50436104460) |
-| `denied.yml` (`quarto-dev/quarto-actions/setup`, not allowed) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50436105605) |
-| `allowlist-check.yml` | Passes | [**Fails**](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50436104367) |
+| `in-lockfile.yml` (`r-lib/actions/setup-r`) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442353279) |
+| `not-in-lockfile.yml` (same step as `in-lockfile.yml`) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442353317) |
+| `in-lockfile-denied.yml` (`r-lib/actions/setup-pandoc`, not allowed) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442355261) |
+| `denied.yml` (`quarto-dev/quarto-actions/setup`, not allowed) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442354415) |
+| `allowlist-check.yml` | Passes | [**Fails**](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442353378) |
+
+GitHub checks the exact sub-path of a locked action. `in-lockfile-denied.yml`
+fails with "The action r-lib/actions/setup-pandoc@f9a764f… is not allowed",
+although `actions.lock` records only `r-lib/actions@<sha>`.
 
 allowlist-check output, shortened:
 
