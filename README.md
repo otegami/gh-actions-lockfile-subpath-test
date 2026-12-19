@@ -2,6 +2,7 @@
 
 The ASF [allowlist-check](https://github.com/apache/infrastructure-actions/tree/main/allowlist-check)
 rejects a sub-path action locked in `actions.lock`, even though GitHub runs it.
+GitHub still checks the exact sub-path of a locked action.
 
 ## Setup
 
@@ -28,10 +29,6 @@ which allows `r-lib/actions/*@*`.
 | `denied.yml` (`quarto-dev/quarto-actions/setup`, not allowed) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442354415) |
 | `allowlist-check.yml` | Passes | [**Fails**](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442353378) |
 
-GitHub checks the exact sub-path of a locked action. `in-lockfile-denied.yml`
-fails with "The action r-lib/actions/setup-pandoc@f9a764f… is not allowed",
-although `actions.lock` records only `r-lib/actions@<sha>`.
-
 allowlist-check output, shortened:
 
 ```
@@ -41,3 +38,8 @@ allowlist-check output, shortened:
 
 The lockfile records the action per repository (`r-lib/actions@<sha>`), which
 never matches the sub-path pattern `r-lib/actions/*@*`.
+
+`in-lockfile.yml` and `in-lockfile-denied.yml` use the same lockfile entry,
+`r-lib/actions@f9a764f…`. GitHub runs `setup-r` but blocks `setup-pandoc`
+("The action r-lib/actions/setup-pandoc@f9a764f… is not allowed"), so it checks
+the sub-path, not the lockfile entry.
