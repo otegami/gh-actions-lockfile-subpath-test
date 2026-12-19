@@ -7,7 +7,7 @@ rejects a sub-path action locked in `actions.lock`, even though GitHub runs it.
 | --- | --- | --- |
 | `locked.yml` (`r-lib/actions/setup-r`, in the lockfile) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533753) |
 | `unlocked.yml` (same, not in the lockfile) | Runs | [Runs](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533859) |
-| `denied.yml` (an action the policy does not allow) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433535209) |
+| `denied.yml` (`quarto-dev/quarto-actions/setup`, not in the allowed actions) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433535209) |
 | `allowlist-check.yml` | Passes | [**Fails**](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50433533992) |
 
 allowlist-check output, shortened:
@@ -22,5 +22,5 @@ never matches the sub-path pattern `r-lib/actions/*@*`.
 
 ## Setup
 
-- Allowed actions: GitHub's own, `r-lib/actions/*@*`, `apache/infrastructure-actions/allowlist-check@*`
+- Allowed actions (repository Settings > Actions > General): GitHub's own, `r-lib/actions/*@*`, `apache/infrastructure-actions/allowlist-check@*`
 - `actions.lock`: `gh actions-lock --no-narrow .github/workflows/locked.yml` (gh-actions-lock v0.5.1)
