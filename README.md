@@ -29,6 +29,17 @@ which allows `r-lib/actions/*@*`.
 | `denied.yml` (`quarto-dev/quarto-actions/setup`, not allowed) | Fails to start | [Fails to start](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442354415) |
 | `allowlist-check.yml` | Passes | [**Fails**](https://github.com/otegami/gh-actions-lockfile-subpath-test/actions/runs/50442353378) |
 
+## Why allowlist-check fails
+
+`in-lockfile.yml` runs `r-lib/actions/setup-r@<sha>`. `actions.lock` records only
+which commit of the repository to download, as `r-lib/actions@<sha>`.
+GitHub and allowlist-check check different things:
+
+| | Checks | Result |
+| --- | --- | --- |
+| GitHub | `r-lib/actions/setup-r@<sha>`, the action that runs | Allowed by `r-lib/actions/setup-r@*` |
+| allowlist-check | `r-lib/actions@<sha>`, the lockfile entry | Not matched by `r-lib/actions/*@*` |
+
 allowlist-check output, shortened:
 
 ```
@@ -36,10 +47,9 @@ allowlist-check output, shortened:
 ❌ r-lib/actions@f9a764f — NOT ON ALLOWLIST  (actions.lock)
 ```
 
-The lockfile records the action per repository (`r-lib/actions@<sha>`), which
-never matches the sub-path pattern `r-lib/actions/*@*`.
+## GitHub checks the sub-path
 
-`in-lockfile.yml` and `in-lockfile-denied.yml` use the same lockfile entry,
+`in-lockfile.yml` and `in-lockfile-denied.yml` share the lockfile entry
 `r-lib/actions@f9a764f…`. GitHub runs `setup-r` but blocks `setup-pandoc`
-("The action r-lib/actions/setup-pandoc@f9a764f… is not allowed"), so it checks
-the sub-path, not the lockfile entry.
+("The action r-lib/actions/setup-pandoc@f9a764f… is not allowed").
+So GitHub checks the action that runs, not the lockfile entry.
